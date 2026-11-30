@@ -37309,7 +37309,7 @@ const v_ = "/assets/blob-b1Pb5j2E.webp",
   ],
   bd = "open to freelance work and collabs.",
   V0 = {
-    url: "https://bear20252026.github.io./",
+    url: "https://bear20252026.github.io/",
     blurb:
       "small webgl experiments, each on its own page. a few of them grew into the bigger projects in this meadow.",
   },

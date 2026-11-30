@@ -1,10 +1,10 @@
-// Normalise a Curllmooha build for https://bear20252026.github.io/games/curllmooha/
+// Normalise a Curllmooha build for https://bear20252026.github.io/
 // Usage: node tools/normalize-games-paths.mjs ../_build
 import fs from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(process.argv[2] || '../_build');
-const base = '/games/curllmooha/';
+const base = '../../';
 const textExt = new Set(['.html', '.js', '.css', '.json', '.webmanifest', '.svg', '.xml', '.txt']);
 const segments = ['assets', 'cursors', 'draco', 'work', 'hire'];
 const files = ['vipin-pathak-resume.pdf', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'site.webmanifest', 'og-image.jpg', 'lilita-one-uppercase.typeface.json'];
