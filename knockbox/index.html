@@ -102,6 +102,34 @@
     <!-- Non-critical CSS - loaded async -->
     <link rel="stylesheet" href="./src/main.css">
     <link rel="stylesheet" href="./src/stickers.css">
+
+    <!-- 手机端：给「太小」拦截页一个仍然进入的入口，并把整张台面等比缩小铺满屏宽 -->
+    <style>
+        html.force-desk .too-small { display: none !important; }
+        html.force-desk body { overflow-y: auto; overflow-x: hidden; background: #3a230f; }
+        html.force-desk .desk {
+            width: 1360px;
+            height: 900px;
+            transform-origin: 0 0;
+            transform: scale(var(--desk-scale, 0.3));
+            /* 缩放后按实际占用高度收缩布局，并把台面垂直居中，避免下方一大片空底色 */
+            margin-bottom: calc((var(--desk-scale, 0.3) - 1) * 900px);
+            margin-top: max(0px, calc((100vh - 900px * var(--desk-scale, 0.3)) / 2));
+            /* 手机竖屏默认不缩到极小，取一个仍能看懂的档位并水平居中 */
+            margin-left: calc((100vw - 1360px * var(--desk-scale, 0.3)) / 2);
+        }
+        .too-small-force {
+            margin-top: 6px;
+            padding: 10px 18px;
+            border: 1px solid rgba(255, 235, 200, 0.45);
+            border-radius: 999px;
+            background: transparent;
+            color: #ffe9c9;
+            font: 600 13px/1.2 inherit;
+            letter-spacing: 0.02em;
+        }
+        .too-small-force:active { background: rgba(255, 235, 200, 0.14); }
+    </style>
 </head>
 
 <body>
@@ -115,6 +143,7 @@
         <h2 class="too-small-title" id="too-small-title">You cooking in a <em>frying pan</em> outchea.</h2>
         <p class="too-small-text">This desk needs elbow room. Whip out the laptop and get that full experience, b.</p>
         <button class="too-small-copy" type="button">Copy the link for later</button>
+        <button class="too-small-force" type="button" id="force-desk">还是进来试试（整张台面会缩小显示）</button>
     </div>
 
     <div class="desk">
@@ -567,6 +596,55 @@
     <script type="module" src="./src/main.js" async></script>
 
 
+
+    <script>
+    // 手机端「仍然进入」：把 1360x900 的桌面台面等比缩到屏宽，并支持双指缩放
+    (function () {
+        var btn = document.getElementById('force-desk');
+        if (!btn) return;
+        var root = document.documentElement;
+
+        function setScale(k) {
+            k = Math.max(0.16, Math.min(1, k));
+            root.style.setProperty('--desk-scale', k);
+            return k;
+        }
+
+        btn.addEventListener('click', function () {
+            var fitW = (window.innerWidth - 12) / 1360;
+            var k = setScale(Math.max(fitW, 0.46));
+            root.classList.add('force-desk');
+            window.scrollTo(0, 0);
+            try { document.querySelector('.too-small').setAttribute('aria-hidden', 'true'); } catch (e) {}
+            var hint = document.createElement('div');
+            hint.textContent = '双指可缩放台面';
+            hint.style.cssText = 'position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:4000;' +
+                'padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.55);color:#ffe9c9;font:12px/1.4 -apple-system,sans-serif;' +
+                'pointer-events:none;transition:opacity .6s';
+            document.body.appendChild(hint);
+            setTimeout(function () { hint.style.opacity = '0'; }, 4000);
+
+            var startDist = 0, startScale = k;
+            document.addEventListener('touchstart', function (e) {
+                if (e.touches.length === 2) {
+                    var a = e.touches[0], b = e.touches[1];
+                    startDist = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+                    startScale = parseFloat(getComputedStyle(root).getPropertyValue('--desk-scale')) || k;
+                }
+            }, { passive: true });
+            document.addEventListener('touchmove', function (e) {
+                if (e.touches.length === 2 && startDist > 0) {
+                    var a = e.touches[0], b = e.touches[1];
+                    var d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+                    setScale(startScale * (d / startDist));
+                }
+            }, { passive: true });
+            document.addEventListener('touchend', function (e) {
+                if (e.touches.length < 2) startDist = 0;
+            }, { passive: true });
+        });
+    })();
+    </script>
 </body>
 
 </html>
