@@ -810,6 +810,17 @@ document.addEventListener('keydown', (e) => {
 });
 portrait.addEventListener('change', syncFull);
 touchDisplay.addEventListener('change', syncFull);
+/* 手机端：这一页本来就是为横屏构图设计的，竖屏只会浪费上下大片空间，
+   所以触摸设备一进来就直接进横屏形态（CSS 负责把版面转成横向铺满，
+   支持原生锁定横屏的浏览器会在用户点全屏按钮时补上系统级横屏）。 */
+if (
+  touchDisplay.matches &&
+  !viewer.classList.contains('landscape') &&
+  Math.min(window.innerWidth, window.innerHeight) <= 900
+) {
+  viewer.classList.add('landscape');
+  document.documentElement.classList.add('is-full-page');
+}
 syncFull();
 init();
 requestAnimationFrame(frame);

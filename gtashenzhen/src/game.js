@@ -11112,7 +11112,7 @@ async function V_() {
   new URLSearchParams(location.search).get(`hud`) === `0` && ve(!1), window.addEventListener(`keydown`, e => {
     we.open || (e.code === `KeyF` && !e.repeat ? (e.preventDefault(), we.show()) : (e.code === `KeyH` && ve(document.body.classList.contains(`nohud`)), e.code === `KeyT` && !e.repeat && ge(!fe), e.code === `KeyG` && !e.repeat && !B.inVehicle() && (z.toggle(), ce()), e.code === `KeyE` && !e.repeat && z.state === `hidden` && B.interact() && _e(), e.code === `KeyC` && !e.repeat && le()));
   }), e.domElement.addEventListener(`mousedown`, t => {
-    t.button === 0 && z.active && document.pointerLockElement === e.domElement && z.fire();
+    t.button === 0 && z.active && (document.pointerLockElement === e.domElement || window.__mobiFire) && z.fire();
   }), gd.uNight.value = fe, he(), document.addEventListener(`pointerlockchange`, () => {
     R_(`clickhint`).style.display = document.pointerLockElement ? `none` : ``;
   });
