@@ -13,8 +13,12 @@
 (function () {
   'use strict';
 
+  // 只在「粗指针」设备（手机 / 平板）上接管；带触摸屏的桌面笔电保持原样
   var isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
-  if (!isTouch) return;
+  var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  // 窄屏 + 粗指针才算手机：宽屏（哪怕笔电带触摸屏）一律不接管，避免桌面多出摇杆
+  var narrow = Math.min(window.innerWidth, window.innerHeight) <= 900;
+  if (!isTouch || !coarse || !narrow) return;
 
   var canvas = null;
   function findCanvas() {
@@ -160,6 +164,20 @@
   document.addEventListener('touchend', endLook, { passive: true });
   document.addEventListener('touchcancel', endLook, { passive: true });
 
+
+  // 手机上去掉「W A S D / Shift / Space」这类桌面键位提示，避免和摇杆、提示条打架
+  function hideDesktopHints() {
+    var re = /W\s*A\s*S\s*D|Shift to sprint|Click to walk|Space jump|Arrow keys|拖动看四周/i;
+    var all = document.body.querySelectorAll('*');
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (el.id === 'mobi-stick' || el.id === 'mobi-hint' || el.contains(stick)) continue;
+      if (el.children.length === 0 && el.textContent && el.textContent.length < 260 && re.test(el.textContent)) {
+        el.style.display = 'none';
+      }
+    }
+  }
+
   // ---- 挂上摇杆与提示 ----
   function mount() {
     if (!document.body) return setTimeout(mount, 200);
@@ -169,6 +187,8 @@
     hint.textContent = '单指拖动看四周 · 左下摇杆行走 · 双击跳';
     document.body.appendChild(hint);
     setTimeout(function () { hint.style.opacity = '0'; }, 5200);
+    setTimeout(hideDesktopHints, 1200);
+    setTimeout(hideDesktopHints, 6000);
   }
   mount();
 

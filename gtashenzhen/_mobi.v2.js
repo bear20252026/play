@@ -15,6 +15,7 @@
   var script = document.currentScript;
   var mode = (script && script.getAttribute('data-mobi')) || 'touchonly';
   var isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
+  var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
 
   // 页面级：禁止下拉刷新 / 橡皮筋 / 双击放大 / 长按选中
   var style = document.createElement('style');
@@ -25,7 +26,8 @@
     'body{-webkit-user-select:none;user-select:none;}';
   document.head.appendChild(style);
 
-  if (!isTouch) return;
+  var narrow = Math.min(window.innerWidth, window.innerHeight) <= 900;
+  if (!isTouch || !coarse || !narrow) return;
 
   document.documentElement.setAttribute('data-mobi-shim', mode);
 
